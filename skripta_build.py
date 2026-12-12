@@ -143,7 +143,9 @@ STIL_PREAMBULA = r"""
 \DeclareDocumentEnvironment{exercises-subsubsection-numberless}{mmmmmmm}{}{}
 %% rjesenja na kraju: sitnije slovo i gusto (to je referentni dio, ne gradivo)
 \tcbset{divisionsolutionstyle/.style={bwminimalstyle, runintitlestyle, before skip={0.5ex plus 0.2ex}, after title={\space}, breakable, before upper app={\ptxsetparstyle}}}
-\RenewDocumentEnvironment{solutions-section}{mmmmmmm}
+% 12.12.2026.: Declare (ne Renew) - ako skripta nema zadataka (samo primjeri), PreTeXt ne
+% definira solutions-section i Renew bi srusio build.
+\DeclareDocumentEnvironment{solutions-section}{mmmmmmm}
 {\renewcommand{\divisionnameptx}{#1}\renewcommand{\titleptx}{#2}\renewcommand{\subtitleptx}{#3}%
  \renewcommand{\shortitleptx}{#4}\renewcommand{\authorsptx}{#5}\renewcommand{\epigraphptx}{#6}%
  \section[{#4}]{#2}\label{#7}\footnotesize}{}
@@ -154,11 +156,16 @@ STIL_PREAMBULA = r"""
 % 30.10.2026. (Caki): broj zadatka u ZUTOJ traci, crni tekst. before title je dokazano
 % pouzdan (za razliku od tcolorbox title-bara uz PreTeXtov run-in stil).
 \tcbset{divisionexercisestyle/.style={bwminimalstyle, runintitlestyle, exercisespacingstyle, left=0pt, breakable, before upper app={\ptxsetparstyle}}}
+% 12.12.2026. FIX: skripta SAMO s primjerima (bez ijednog <exercise>) - PreTeXt tad ne definira
+% divisionexercise, a \renewtcolorbox na nedefiniranom okviru rusi build ("Environment
+% divisionexercise undefined", zahtjev be2f0728f9). Zato stil samo ako okvir postoji.
+\ifcsname divisionexercise\endcsname
 \renewtcolorbox{divisionexercise}[4]{divisionexercisestyle,
   before title={\colorbox{cakizuta}{\color{black}\bfseries Zadatak \ifnum\value{subsection}>0 \thesubsection\else\thesection\fi.#1.}\enspace},
   title={\notblank{#2}{#2}{}}, after title={\notblank{#2}{\space}{}},
   phantom={\hypertarget{#4}{}},
   after={\notblank{#3}{\par\rule{\ptxworkspacestrutwidth}{#3}\par\vfill}{\par}}}
+\fi
 """
 
 STIL_XSL = (
